@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Questionário: Bem-estar, Qualidade de Vida e Atividade Física</title>
+<style>
+  :root{
+    --verde:#2e9e5b;
+    --verde-escuro:#1f7a45;
+    --azul:#2f80ed;
+    --amarelo:#ffc93c;
+    --cinza:#6b7280;
+    --borda:#e5e7eb;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  body{
+    font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;
+    background:linear-gradient(160deg,#e8f7ee 0%,#e6f0ff 50%,#fff6e5 100%);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:24px 16px 60px;
+    color:#1f2937;
+    line-height:1.55;
+  }
+
+  .app{width:100%; max-width:840px;}
+
+  .escondido{display:none !important;}
+
+  /* ---------- Cartão ---------- */
+  .cartao{
+    background:#fff;
+    border-radius:22px;
+    padding:28px 26px;
+    box-shadow:0 12px 34px rgba(31,58,95,.12);
+    border:1px solid rgba(255,255,255,.9);
+  }
+
+  h1{
+    font-size:1.6rem;
+    color:var(--verde-escuro);
+    text-align:center;
+    margin-bottom:8px;
+  }
+  .subtitulo{
+    text-align:center;
+    color:var(--cinza);
+    font-size:1rem;
+    margin-bottom:22px;
+  }
+
+  /* ---------- Tela inicial ---------- */
+  .icone-topo{
+    font-size:3.2rem;
+    text-align:center;
+    margin-bottom:10px;
+  }
+  .lista-info{
+    list-style:none;
+    margin:18px 0 26px;
+  }
+  .lista-info li{
+    background:#f4faf6;
+    border-left:5px solid var(--verde);
+    border-radius:10px;
+    padding:12px 16px;
+    margin-bottom:10px;
+    font-size:.98rem;
+  }
+  .lista-info li:nth-child(2){border-left-color:var(--azul); background:#f2f7ff;}
+  .lista-info li:nth-child(3){border-left-color:var(--amarelo); background:#fffaeb;}
+
+  /* ---------- Botões ---------- */
+  button{font-family:inherit; cursor:pointer;}
+
+  .btn-principal{
+    display:block;
+    width:100%;
+    padding:16px;
+    font-size:1.15rem;
+    font-weight:bold;
+    color:#fff;
+    background:linear-gradient(135deg,var(--verde),#37b56c);
+    border:none;
+    border-radius:16px;
+    box-shadow:0 6px 0 #1f7a45;
+    transition:transform .12s, box-shadow .12s, filter .2s;
+  }
+  .btn-principal:hover:not(:disabled){filter:brightness(1.06);}
+  .btn-principal:active:not(:disabled){transform:translateY(3px); box-shadow:0 3px 0 #1f7a45;}
+  .btn-principal:disabled{
+    background:#c9d2cc;
+    box-shadow:0 6px 0 #aeb8b1;
+    cursor:not-allowed;
+    color:#f2f5f3;
+  }
+
+  /* ---------- Progresso ---------- */
+  .progresso{margin-bottom:20px;}
+  .barra{
+    width:100%;
+    height:14px;
+    background:#e8eef3;
+    border-radius:20px;
+    overflow:hidden;
+  }
+  #barra-fill{
+    height:100%;
+    width:0%;
+    border-radius:20px;
+    background:linear-gradient(90deg,var(--verde),#7ed957);
+    transition:width .35s ease;
+  }
+  #progresso-texto{
+    text-align:right;
+    font-size:.85rem;
+    color:var(--cinza);
+    margin-top:6px;
+    font-weight:bold;
+  }
+
+  /* ---------- Caixa de texto ---------- */
+  #caixa-texto{
+    background:#fffdf3;
+    border:2px dashed var(--amarelo);
+    border-radius:16px;
+    padding:18px 20px;
+    margin-bottom:20px;
+    font-size:1rem;
+  }
+  #caixa-texto .titulo-texto{
+    font-weight:bold;
+    color:#b47a00;
+    font-size:1.08rem;
+    margin-bottom:8px;
+  }
+  #caixa-texto p{margin-bottom:8px;}
+  #caixa-texto p:last-child{margin-bottom:0;}
+
+  /* ---------- Pergunta ---------- */
+  #texto-pergunta{
+    font-size:1.16rem;
+    font-weight:bold;
+    margin-bottom:18px;
+    color:#123a5c;
+  }
+
+  /* ---------- Opções ---------- */
+  #opcoes{display:flex; flex-direction:column; gap:12px; margin-bottom:24px;}
+
+  .opcao{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    width:100%;
+    text-align:left;
+    padding:15px 18px;
+    font-size:1.02rem;
+    background:#fff;
+    border:2px solid var(--borda);
+    border-radius:14px;
+    color:#1f2937;
+    transition:all .16s ease;
+  }
+  .opcao:hover{border-color:#b9d8c6; background:#f7fdf9; transform:translateX(3px);}
+
+  .opcao .letra{
+    flex:0 0 32px;
+    height:32px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#eef4f1;
+    color:var(--verde-escuro);
+    font-weight:bold;
+    border-radius:50%;
+    font-size:.95rem;
+  }
+
+  .opcao.selecionada{
+    border-color:var(--verde);
+    background:#e9f9ef;
+    box-shadow:0 4px 14px rgba(46,158,91,.18);
+  }
+  .opcao.selecionada .letra{
+    background:var(--verde);
+    color:#fff;
+  }
+
+  /* ---------- Resultado ---------- */
+  .circulo-resultado{
+    width:150px;
+    height:150px;
+    margin:6px auto 18px;
+    border-radius:50%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    font-weight:bold;
+    box-shadow:0 10px 26px rgba(0,0,0,.15);
+  }
+  .circulo-resultado .num{font-size:2.4rem; line-height:1;}
+  .circulo-resultado .total{font-size:.95rem; opacity:.9;}
+
+  .mensagem-resultado{
+    text-align:center;
+    font-size:1.12rem;
+    font-weight:bold;
+    margin-bottom:6px;
+  }
+  .porcentagem{
+    text-align:center;
+    color:var(--cinza);
+    margin-bottom:26px;
+    font-size:.98rem;
+  }
+
+  .titulo-revisao{
+    font-size:1.1rem;
+    color:#123a5c;
+    margin-bottom:14px;
+    border-top:2px solid var(--borda);
+    padding-top:22px;
+  }
+
+  .revisao-item{
+    border-radius:12px;
+    padding:14px 16px;
+    margin-bottom:10px;
+    font-size:.94rem;
+    border-left:6px solid;
+  }
+  .revisao-item.ok{background:#effaf3; border-left-color:var(--verde);}
+  .revisao-item.erro{background:#fff1f1; border-left-color:#e35d5d;}
+  .revisao-item .rev-q{font-weight:bold; margin-bottom:6px;}
+  .revisao-item .rev-linha{color:#4b5563;}
+  .revisao-item .rev-c{color:#b02a2a; font-weight:bold;}
+  .revisao-item .rev-ok{color:var(--verde-escuro); font-weight:bold;}
+
+  .btn-secundario{
+    display:block;
+    width:100%;
+    margin-top:24px;
+    padding:15px;
+    font-size:1.05rem;
+    font-weight:bold;
+    color:var(--verde-escuro);
+    background:#fff;
+    border:3px solid var(--verde);
+    border-radius:16px;
+    transition:background .2s;
+  }
+  .btn-secundario:hover{background:#eafaf0;}
+
+  @media (max-width:520px){
+    .cartao{padding:20px 16px; border-radius:18px;}
+    h1{font-size:1.3rem;}
+    #texto-pergunta{font-size:1.05rem;}
+    .opcao{font-size:.96rem; padding:13px 14px;}
+    .circulo-resultado{width:125px; height:125px;}
+    .circulo-resultado .num{font-size:2rem;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ TELA INICIAL ============ -->
+  <section id="tela-inicio" class="cartao">
+    <div class="icone-topo">🌱💚🏃</div>
+    <h1>Bem-estar, Qualidade de Vida e Atividade Física</h1>
+    <p class="subtitulo">Questionário para alunos do 3º ano &nbsp;•&nbsp; 30 questões</p>
+
+    <ul class="lista-info">
+      <li>📖 Leia com atenção os <strong>textos</strong> antes de responder.</li>
+      <li>✅ Você só passa para a próxima questão <strong>depois de responder</strong>.</li>
+      <li>🏆 No final, você verá a sua pontuação e a correção.</li>
+    </ul>
+
+    <button id="btn-iniciar" class="btn-principal">Começar o questionário</button>
+  </section>
+
+  <!-- ============ TELA DO QUESTIONÁRIO ============ -->
+  <section id="tela-quiz" class="cartao escondido">
+    <div class="progresso">
+      <div class="barra"><div id="barra-fill"></div></div>
+      <div id="progresso-texto">Questão 1 de 30</div>
+    </div>
+
+    <div id="caixa-texto" class="escondido"></div>
+
+    <p id="texto-pergunta"></p>
+    <div id="opcoes"></div>
+
+    <button id="btn-proxima" class="btn-principal" disabled>Próxima →</button>
+  </section>
+
+  <!-- ============ TELA DE RESULTADO ============ -->
+  <section id="tela-resultado" class="cartao escondido">
+    <h1>Seu Resultado</h1>
+    <div id="circulo" class="circulo-resultado">
+      <span class="num" id="acertos">0</span>
+      <span class="total">de 30</span>
+    </div>
+    <p class="mensagem-resultado" id="mensagem"></p>
+    <p class="porcentagem" id="porcentagem"></p>
+
+    <h2 class="titulo-revisao">📋 Correção das questões</h2>
+    <div id="revisao"></div>
+
+    <button id="btn-refazer" class="btn-secundario">🔄 Refazer o questionário</button>
+  </section>
+
+</div>
+
+<script>
+/* =========================================================
+   BANCO DE QUESTÕES
+   ========================================================= */
+const TEXTOS = {
+  texto1: `<p class="titulo-texto">📖 Texto 1 — O dia de Pedro</p>
+           <p>Pedro acorda cedo todos os dias. Ele toma café da manhã com frutas e leite.
+           Depois, vai para a escola a pé com a mãe. Na escola, Pedro brinca de pega-pega
+           no recreio. À tarde, ele faz natação. À noite, escova os dentes e dorme às 9 horas.</p>`,
+  texto2: `<p class="titulo-texto">📖 Texto 2 — A horta da escola</p>
+           <p>A turma do 3º ano fez uma horta na escola. Eles plantaram alface, cenoura e tomate.
+           Todos os dias, os alunos regam as plantas e tiram as folhas secas. A professora explicou
+           que comer verduras faz muito bem para a saúde. No fim do mês, a turma colheu uma cenoura
+           enorme e ficou muito feliz!</p>`
+};
+
+const questoes = [
+  /* ---------- INTERPRETAÇÃO DE TEXTO 1 ---------- */
+  {
+    texto: TEXTOS.texto1,
+    pergunta: "O que Pedro come no café da manhã?",
+    opcoes: ["Frutas e leite", "Pão com refrigerante", "Somente balas e doces", "Ele não toma café da manhã"],
+    correta: 0
+  },
+  {
+    texto: TEXTOS.texto1,
+    pergunta: "Como Pedro vai para a escola?",
+    opcoes: ["A pé com a mãe", "De carro sozinho", "De ônibus com o pai", "Correndo sozinho"],
+    correta: 0
+  },
+  {
+    texto: TEXTOS.texto1,
+    pergunta: "Qual atividade física Pedro pratica à tarde?",
+    opcoes: ["Natação", "Futebol", "Dança", "Judô"],
+    correta: 0
+  },
+  {
+    texto: TEXTOS.texto1,
+    pergunta: "De acordo com o texto, o que Pedro faz antes de dormir?",
+    opcoes: ["Escova os dentes", "Assiste à televisão", "Come muitos doces", "Joga videogame"],
+    correta: 0
+  },
+
+  /* ---------- INTERPRETAÇÃO DE TEXTO 2 ---------- */
+  {
+    texto: TEXTOS.texto2,
+    pergunta: "O que a turma plantou na horta da escola?",
+    opcoes: ["Alface, cenoura e tomate", "Banana, maçã e uva", "Arroz, feijão e milho", "Rosas e margaridas"],
+    correta: 0
+  },
+  {
+    texto: TEXTOS.texto2,
+    pergunta: "Quem cuida da horta todos os dias?",
+    opcoes: ["Os alunos", "A diretora", "O porteiro", "Os pais dos alunos"],
+    correta: 0
+  },
+  {
+    texto: TEXTOS.texto2,
+    pergunta: "Segundo a professora, comer verduras...",
+    opcoes: ["Faz muito bem para a saúde", "Faz mal para o corpo", "Não serve para nada", "Só serve para enfeitar"],
+    correta: 0
+  },
+  {
+    texto: TEXTOS.texto2,
+    pergunta: "No fim do mês, o que a turma colheu?",
+    opcoes: ["Uma cenoura enorme", "Um tomate pequeno", "Uma alface murcha", "Nada, a horta não cresceu"],
+    correta: 0
+  },
+
+  /* ---------- CONHECIMENTOS ---------- */
+  {
+    pergunta: "O que é atividade física?",
+    opcoes: [
+      "Qualquer movimento do corpo que gasta energia",
+      "Apenas jogar futebol",
+      "Ficar sentado assistindo à televisão",
+      "Dormir por muitas horas"
+    ],
+    correta: 0
+  },
+  {
+    pergunta: "Quantas horas de sono, aproximadamente, uma criança deve dormir por noite?",
+    opcoes: ["De 9 a 11 horas", "De 3 a 4 horas", "De 5 a 6 horas", "Não precisa dormir"],
+    correta: 0
+  },
+  {
+    pergunta: "Qual dessas atividades é um exercício físico?",
+    opcoes: ["Pular corda", "Assistir a um filme", "Jogar videogame sentado", "Ouvir música deitado"],
+    correta: 0
+  },
+  {
+    pergunta: "Antes de começar a fazer exercícios, é importante...",
+    opcoes: [
+      "Fazer um aquecimento para preparar o corpo",
+      "Comer bastante bolo",
+      "Correr sem parar por uma hora",
+      "Ficar completamente parado"
+    ],
+    correta: 0
+  },
+  {
+    pergunta: "Qual é a melhor bebida para se hidratar durante a atividade física?",
+    opcoes: ["Água", "Refrigerante", "Suco com muito açúcar", "Chocolate quente"],
+    correta: 0
+  },
+  {
+    pergunta: "Qual desses alimentos dá mais energia e saúde para o corpo?",
+    opcoes: ["Frutas, verduras e legumes", "Balas e doces", "Salgadinhos de pacote", "Refrigerante"],
+    correta: 0
+  },
+  {
+    pergunta: "O que é qualidade de vida?",
+    opcoes: [
+      "Ter saúde, bem-estar e bons hábitos no dia a dia",
+      "Ter muitos brinquedos e ficar sempre em casa",
+      "Comer somente doces todos os dias",
+      "Dormir pouco e estudar sem parar"
+    ],
+    correta: 0
+  },
+  {
+    pergunta: "Sentir-se feliz, calmo e bem consigo mesmo faz parte do...",
+    opcoes: ["Bem-estar", "Cansaço", "Sedentarismo", "Nervosismo"],
+    correta: 0
+  },
+  {
+    pergunta: "Quantos minutos de atividade física por dia são recomendados para as crianças?",
+    opcoes: ["Cerca de 60 minutos", "Cerca de 5 minutos", "Nenhum minuto", "Cerca de 10 minutos"],
+    correta: 0
+  },
+  {
+    pergunta: "Qual conjunto de hábitos faz bem ao corpo e à mente?",
+    opcoes: [
+      "Dormir bem, comer bem e se movimentar",
+      "Ficar o dia todo no celular",
+      "Pular o café da manhã",
+      "Dormir apenas 4 horas por noite"
+    ],
+    correta: 0
+  },
+  {
+    pergunta: "Qual atitude NÃO é boa para a saúde?",
+    opcoes: [
+      "Ficar muitas horas sentado, sem se movimentar",
+      "Beber água todos os dias",
+      "Brincar ao ar livre",
+      "Comer frutas no café da manhã"
+    ],
+    correta: 0
+  },
+  {
+    pergunta: "Para que serve o alongamento depois do exercício?",
+    opcoes: [
+      "Relaxar os músculos e evitar dores",
+      "Deixar a pessoa com muito sono",
+      "Fazer o corpo ficar parado para sempre",
+      "Aumentar a febre"
+    ],
+    correta: 0
+  },
+  {
+    pergunta: "Se você sentir uma dor forte durante o exercício, o certo é...",
+    opcoes: [
+      "Parar e avisar um adulto",
+      "Continuar mesmo sentindo dor",
+      "Correr mais rápido",
+      "Não contar para ninguém"
+    ],
+    correta: 0
+  },
+  {
+    pergunta: "Praticar esportes com os amigos também ajuda a...",
+    opcoes: [
+      "Fazer amigos e aprender a trabalhar em equipe",
+      "Ficar cada vez mais sozinho",
+      "Brigar com todo mundo",
+      "Deixar de gostar de brincar"
+    ],
+    correta: 0
+  },
+  {
+    pergunta: "Lavar as mãos antes de comer e escovar os dentes são hábitos de...",
+    opcoes: ["Higiene e cuidado com a saúde", "Preguiça", "Brincadeira", "Alimentação"],
+    correta: 0
+  },
+  {
+    pergunta: "Quando você está triste ou preocupado, a melhor atitude é...",
+    opcoes: [
+      "Conversar com um adulto de confiança",
+      "Guardar tudo só para si",
+      "Gritar com os amigos",
+      "Ficar sem comer"
+    ],
+    correta: 0
+  },
+  {
+    pergunta: "Brincar de pega-pega no recreio é uma atividade física? Por quê?",
+    opcoes: [
+      "Sim, porque o corpo se movimenta e gasta energia",
+      "Não, porque é apenas uma brincadeira",
+      "Sim, porque é preciso ficar parado",
+      "Não, porque cansa demais"
+    ],
+    correta: 0
+  },
+  {
+    pergunta: "O que acontece com o coração quando fazemos exercício?",
+    opcoes: ["Ele bate mais rápido", "Ele para de bater", "Ele bate mais devagar", "Ele fica doente"],
+    correta: 0
+  },
+  {
+    pergunta: "Qual é o melhor lugar para brincar e se exercitar?",
+    opcoes: [
+      "Parque, praça ou quadra de esportes",
+      "Em cima do sofá",
+      "Dentro do guarda-roupa",
+      "Sentado na cadeira da sala"
+    ],
+    correta: 0
+  },
+  {
+    pergunta: "Tomar café da manhã todos os dias ajuda a...",
+    opcoes: [
+      "Ter energia e atenção durante o dia",
+      "Ficar com muito sono",
+      "Ficar mais fraco",
+      "Não sentir fome nunca mais"
+    ],
+    correta: 0
+  },
+  {
+    pergunta: "Usar celular, tablet ou videogame por muitas horas seguidas...",
+    opcoes: [
+      "Faz mal e deve ser usado com moderação",
+      "Faz muito bem à saúde",
+      "Fortalece os músculos",
+      "Ajuda a dormir melhor"
+    ],
+    correta: 0
+  },
+  {
+    pergunta: "O que é exercício físico?",
+    opcoes: [
+      "Uma atividade planejada e repetida, como natação, futebol ou dança",
+      "Qualquer movimento que fazemos sem querer",
+      "Ficar sentado na sala de aula",
+      "Dormir durante a tarde"
+    ],
+    correta: 0
+  }
+];
+
+/* =========================================================
+   EMBARALHAR AS ALTERNATIVAS
+   ========================================================= */
+function embaralhar(arr){
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+questoes.forEach(q => {
+  const pares = q.opcoes.map((t, i) => ({ texto: t, certa: i === q.correta }));
+  embaralhar(pares);
+  q.opcoes = pares.map(p => p.texto);
+  q.correta = pares.findIndex(p => p.certa);
+});
+
+/* =========================================================
+   ESTADO
+   ========================================================= */
+let indiceAtual = 0;
+let respostas = new Array(questoes.length).fill(null);
+
+const LETRAS = ["A", "B", "C", "D"];
+
+/* =========================================================
+   ELEMENTOS
+   ========================================================= */
+const telaInicio    = document.getElementById("tela-inicio");
+const telaQuiz      = document.getElementById("tela-quiz");
+const telaResultado = document.getElementById("tela-resultado");
+
+const barraFill      = document.getElementById("barra-fill");
+const progressoTexto = document.getElementById("progresso-texto");
+const caixaTexto     = document.getElementById("caixa-texto");
+const textoPergunta  = document.getElementById("texto-pergunta");
+const opcoesDiv      = document.getElementById("opcoes");
+const btnProxima     = document.getElementById("btn-proxima");
+
+/* =========================================================
+   FUNÇÕES
+   ========================================================= */
+function iniciar(){
+  indiceAtual = 0;
+  respostas = new Array(questoes.length).fill(null);
+  telaInicio.classList.add("escondido");
+  telaResultado.classList.add("escondido");
+  telaQuiz.classList.remove("escondido");
+  mostrarQuestao();
+}
+
+function mostrarQuestao(){
+  const q = questoes[indiceAtual];
+
+  /* progresso */
+  barraFill.style.width = ((indiceAtual) / questoes.length * 100) + "%";
+  progressoTexto.textContent = `Questão ${indiceAtual + 1} de ${questoes.length}`;
+
+  /* texto de apoio */
+  if (q.texto){
+    caixaTexto.innerHTML = q.texto;
+    caixaTexto.classList.remove("escondido");
+  } else {
+    caixaTexto.innerHTML = "";
+    caixaTexto.classList.add("escondido");
+  }
+
+  /* pergunta */
+  textoPergunta.textContent = `${indiceAtual + 1}. ${q.pergunta}`;
+
+  /* alternativas */
+  opcoesDiv.innerHTML = "";
+  q.opcoes.forEach((opcao, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "opcao";
+    if (respostas[indiceAtual] === i) btn.classList.add("selecionada");
+    btn.innerHTML = `<span class="letra">${LETRAS[i]}</span><span>${opcao}</span>`;
+    btn.addEventListener("click", () => selecionar(i));
+    opcoesDiv.appendChild(btn);
+  });
+
+  /* botão */
+  btnProxima.disabled = respostas[indiceAtual] === null;
+  btnProxima.textContent = (indiceAtual === questoes.length - 1)
+      ? "Ver resultado 🏆"
+      : "Próxima →";
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function selecionar(i){
+  respostas[indiceAtual] = i;
+
+  const botoes = opcoesDiv.querySelectorAll(".opcao");
+  botoes.forEach((b, idx) => b.classList.toggle("selecionada", idx === i));
+
+  btnProxima.disabled = false;
+}
+
+function avancar(){
+  if (respostas[indiceAtual] === null) return; /* trava: só avança após responder */
+
+  if (indiceAtual < questoes.length - 1){
+    indiceAtual++;
+    mostrarQuestao();
+  } else {
+    finalizar();
+  }
+}
+
+function finalizar(){
+  let acertos = 0;
+  questoes.forEach((q, i) => {
+    if (respostas[i] === q.correta) acertos++;
+  });
+
+  const total = questoes.length;
+  const pct = Math.round((acertos / total) * 100);
+
+  /* círculo */
+  const circulo = document.getElementById("circulo");
+  document.getElementById("acertos").textContent = acertos;
+
+  let cor, msg;
+  if (pct >= 90){
+    cor = "linear-gradient(135deg,#2e9e5b,#7ed957)";
+    msg = "🏆 Excelente! Você é um verdadeiro campeão da saúde!";
+  } else if (pct >= 70){
+    cor = "linear-gradient(135deg,#2f80ed,#56a8ff)";
+    msg = "🌟 Muito bem! Você sabe bastante sobre saúde e bem-estar.";
+  } else if (pct >= 50){
+    cor = "linear-gradient(135deg,#f0a500,#ffc93c)";
+    msg = "👍 Bom trabalho! Continue aprendendo e praticando bons hábitos.";
+  } else {
+    cor = "linear-gradient(135deg,#e35d5d,#ff8a8a)";
+    msg = "💪 Vamos revisar juntos! Ler as correções abaixo vai ajudar muito.";
+  }
+  circulo.style.background = cor;
+
+  document.getElementById("mensagem").textContent = msg;
+  document.getElementById("porcentagem").textContent =
+      `Você acertou ${acertos} de ${total} questões (${pct}%).`;
+
+  /* revisão */
+  const revisao = document.getElementById("revisao");
+  revisao.innerHTML = "";
+
+  questoes.forEach((q, i) => {
+    const ok = respostas[i] === q.correta;
+    const div = document.createElement("div");
+    div.className = "revisao-item " + (ok ? "ok" : "erro");
+
+    let html = `<p class="rev-q">${i + 1}. ${q.pergunta}</p>`;
+    html += `<p class="rev-linha">Sua resposta: <strong>${q.opcoes[respostas[i]]}</strong></p>`;
+
+    if (ok){
+      html += `<p class="rev-ok">✔ Resposta correta!</p>`;
+    } else {
+      html += `<p class="rev-c">✘ Resposta correta: ${q.opcoes[q.correta]}</p>`;
+    }
+
+    div.innerHTML = html;
+    revisao.appendChild(div);
+  });
+
+  telaQuiz.classList.add("escondido");
+  telaResultado.classList.remove("escondido");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* =========================================================
+   EVENTOS
+   ========================================================= */
+document.getElementById("btn-iniciar").addEventListener("click", iniciar);
+btnProxima.addEventListener("click", avancar);
+document.getElementById("btn-refazer").addEventListener("click", () => {
+  telaResultado.classList.add("escondido");
+  iniciar();
+});
+</script>
+</body>
+</html>
