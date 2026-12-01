@@ -73,6 +73,53 @@
   .lista-info li:nth-child(2){border-left-color:var(--azul); background:#f2f7ff;}
   .lista-info li:nth-child(3){border-left-color:var(--amarelo); background:#fffaeb;}
 
+  /* ---------- Campos ---------- */
+  .campo{
+    margin-bottom:16px;
+  }
+  .campo label{
+    display:block;
+    font-weight:bold;
+    color:#123a5c;
+    margin-bottom:6px;
+    font-size:.98rem;
+  }
+  .campo input[type="text"]{
+    width:100%;
+    padding:14px 16px;
+    font-size:1.05rem;
+    font-family:inherit;
+    border:2px solid var(--borda);
+    border-radius:14px;
+    outline:none;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  .campo input[type="text"]:focus{
+    border-color:var(--verde);
+    box-shadow:0 0 0 4px rgba(46,158,91,.15);
+  }
+
+  .opcao-seguranca{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    background:#f2f7ff;
+    border:2px solid #cfe2ff;
+    border-radius:14px;
+    padding:14px 16px;
+    margin-bottom:20px;
+    font-size:.96rem;
+    color:#1e3a5f;
+    cursor:pointer;
+  }
+  .opcao-seguranca input{
+    width:20px;
+    height:20px;
+    margin-top:2px;
+    accent-color:var(--verde);
+    cursor:pointer;
+  }
+
   /* ---------- Botões ---------- */
   button{font-family:inherit; cursor:pointer;}
 
@@ -120,6 +167,14 @@
     color:var(--cinza);
     margin-top:6px;
     font-weight:bold;
+  }
+  #nome-exibicao{
+    display:block;
+    text-align:left;
+    font-size:.92rem;
+    color:#1f7a45;
+    font-weight:bold;
+    margin-top:6px;
   }
 
   /* ---------- Caixa de texto ---------- */
@@ -216,8 +271,47 @@
   .porcentagem{
     text-align:center;
     color:var(--cinza);
-    margin-bottom:26px;
+    margin-bottom:12px;
     font-size:.98rem;
+  }
+  #nome-resultado{
+    text-align:center;
+    font-weight:bold;
+    color:#1f7a45;
+    margin-bottom:18px;
+    font-size:1.05rem;
+  }
+
+  /* ---------- Nota ---------- */
+  .caixa-nota{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
+    background:linear-gradient(135deg,#eafaf0,#e6f0ff);
+    border:3px solid var(--verde);
+    border-radius:18px;
+    padding:18px 20px;
+    margin:0 auto 24px;
+    max-width:420px;
+    box-shadow:0 8px 20px rgba(46,158,91,.15);
+  }
+  .caixa-nota .rotulo-nota{
+    font-size:1rem;
+    font-weight:bold;
+    color:#123a5c;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+  }
+  .caixa-nota .valor-nota{
+    font-size:2.6rem;
+    font-weight:bold;
+    color:var(--verde-escuro);
+    line-height:1;
+  }
+  .caixa-nota .valor-nota small{
+    font-size:1.1rem;
+    color:var(--cinza);
   }
 
   .titulo-revisao{
@@ -264,6 +358,7 @@
     .opcao{font-size:.96rem; padding:13px 14px;}
     .circulo-resultado{width:125px; height:125px;}
     .circulo-resultado .num{font-size:2rem;}
+    .caixa-nota .valor-nota{font-size:2.2rem;}
   }
 </style>
 </head>
@@ -279,10 +374,31 @@
     <ul class="lista-info">
       <li>📖 Leia com atenção os <strong>textos</strong> antes de responder.</li>
       <li>✅ Você só passa para a próxima questão <strong>depois de responder</strong>.</li>
-      <li>🏆 No final, você verá a sua pontuação e a correção.</li>
+      <li>🏆 No final, você verá a sua <strong>nota de 0 a 10</strong> e a correção.</li>
     </ul>
 
-    <button id="btn-iniciar" class="btn-principal">Começar o questionário</button>
+    <div class="campo">
+      <label for="nome-aluno">👦👧 Nome do aluno:</label>
+      <input
+        type="text"
+        id="nome-aluno"
+        placeholder="Digite seu nome completo"
+        maxlength="80"
+        autocomplete="off"
+      >
+    </div>
+
+    <label class="opcao-seguranca">
+      <input type="checkbox" id="seguranca">
+      <span>
+        🔒 <strong>Opção de segurança:</strong>
+        pedir confirmação antes de refazer o questionário.
+      </span>
+    </label>
+
+    <button id="btn-iniciar" class="btn-principal" disabled>
+      Começar o questionário
+    </button>
   </section>
 
   <!-- ============ TELA DO QUESTIONÁRIO ============ -->
@@ -290,6 +406,7 @@
     <div class="progresso">
       <div class="barra"><div id="barra-fill"></div></div>
       <div id="progresso-texto">Questão 1 de 30</div>
+      <span id="nome-exibicao"></span>
     </div>
 
     <div id="caixa-texto" class="escondido"></div>
@@ -309,6 +426,13 @@
     </div>
     <p class="mensagem-resultado" id="mensagem"></p>
     <p class="porcentagem" id="porcentagem"></p>
+    <p id="nome-resultado"></p>
+
+    <!-- NOTA DO ALUNO -->
+    <div class="caixa-nota">
+      <span class="rotulo-nota">Nota</span>
+      <span class="valor-nota"><span id="nota-aluno">0</span><small>/10</small></span>
+    </div>
 
     <h2 class="titulo-revisao">📋 Correção das questões</h2>
     <div id="revisao"></div>
@@ -593,6 +717,8 @@ questoes.forEach(q => {
    ========================================================= */
 let indiceAtual = 0;
 let respostas = new Array(questoes.length).fill(null);
+let nomeAluno = "";
+let segurancaAtiva = false;
 
 const LETRAS = ["A", "B", "C", "D"];
 
@@ -605,20 +731,35 @@ const telaResultado = document.getElementById("tela-resultado");
 
 const barraFill      = document.getElementById("barra-fill");
 const progressoTexto = document.getElementById("progresso-texto");
+const nomeExibicao   = document.getElementById("nome-exibicao");
 const caixaTexto     = document.getElementById("caixa-texto");
 const textoPergunta  = document.getElementById("texto-pergunta");
 const opcoesDiv      = document.getElementById("opcoes");
 const btnProxima     = document.getElementById("btn-proxima");
 
+const nomeInput      = document.getElementById("nome-aluno");
+const segurancaCheck = document.getElementById("seguranca");
+const btnIniciar     = document.getElementById("btn-iniciar");
+
 /* =========================================================
    FUNÇÕES
    ========================================================= */
+function atualizarBotaoIniciar(){
+  btnIniciar.disabled = nomeInput.value.trim().length === 0;
+}
+
 function iniciar(){
+  nomeAluno = nomeInput.value.trim();
+  segurancaAtiva = segurancaCheck.checked;
+
   indiceAtual = 0;
   respostas = new Array(questoes.length).fill(null);
+
   telaInicio.classList.add("escondido");
   telaResultado.classList.add("escondido");
   telaQuiz.classList.remove("escondido");
+
+  nomeExibicao.textContent = "Aluno(a): " + nomeAluno;
   mostrarQuestao();
 }
 
@@ -628,6 +769,7 @@ function mostrarQuestao(){
   /* progresso */
   barraFill.style.width = ((indiceAtual) / questoes.length * 100) + "%";
   progressoTexto.textContent = `Questão ${indiceAtual + 1} de ${questoes.length}`;
+  nomeExibicao.textContent = "Aluno(a): " + nomeAluno;
 
   /* texto de apoio */
   if (q.texto){
@@ -672,7 +814,7 @@ function selecionar(i){
 }
 
 function avancar(){
-  if (respostas[indiceAtual] === null) return; /* trava: só avança após responder */
+  if (respostas[indiceAtual] === null) return;
 
   if (indiceAtual < questoes.length - 1){
     indiceAtual++;
@@ -691,18 +833,23 @@ function finalizar(){
   const total = questoes.length;
   const pct = Math.round((acertos / total) * 100);
 
+  /* NOTA DE 0 A 10 (1 casa decimal) */
+  const nota = Math.round((acertos / total) * 10 * 10) / 10;
+  document.getElementById("nota-aluno").textContent =
+      nota.toFixed(1).replace(".", ",");
+
   /* círculo */
   const circulo = document.getElementById("circulo");
   document.getElementById("acertos").textContent = acertos;
 
   let cor, msg;
-  if (pct >= 90){
+  if (nota >= 9){
     cor = "linear-gradient(135deg,#2e9e5b,#7ed957)";
     msg = "🏆 Excelente! Você é um verdadeiro campeão da saúde!";
-  } else if (pct >= 70){
+  } else if (nota >= 7){
     cor = "linear-gradient(135deg,#2f80ed,#56a8ff)";
     msg = "🌟 Muito bem! Você sabe bastante sobre saúde e bem-estar.";
-  } else if (pct >= 50){
+  } else if (nota >= 5){
     cor = "linear-gradient(135deg,#f0a500,#ffc93c)";
     msg = "👍 Bom trabalho! Continue aprendendo e praticando bons hábitos.";
   } else {
@@ -714,6 +861,8 @@ function finalizar(){
   document.getElementById("mensagem").textContent = msg;
   document.getElementById("porcentagem").textContent =
       `Você acertou ${acertos} de ${total} questões (${pct}%).`;
+  document.getElementById("nome-resultado").textContent =
+      "Aluno(a): " + nomeAluno;
 
   /* revisão */
   const revisao = document.getElementById("revisao");
@@ -745,12 +894,24 @@ function finalizar(){
 /* =========================================================
    EVENTOS
    ========================================================= */
-document.getElementById("btn-iniciar").addEventListener("click", iniciar);
+nomeInput.addEventListener("input", atualizarBotaoIniciar);
+btnIniciar.addEventListener("click", iniciar);
 btnProxima.addEventListener("click", avancar);
+
 document.getElementById("btn-refazer").addEventListener("click", () => {
+  if (segurancaAtiva){
+    const confirmou = confirm(
+      "🔒 Opção de segurança ativada.\n\nTem certeza de que deseja refazer o questionário?\nTodas as respostas atuais serão apagadas."
+    );
+    if (!confirmou) return;
+  }
+
   telaResultado.classList.add("escondido");
   iniciar();
 });
+
+/* Inicialização */
+atualizarBotaoIniciar();
 </script>
 </body>
 </html>
