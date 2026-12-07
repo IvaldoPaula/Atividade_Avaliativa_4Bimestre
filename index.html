@@ -369,7 +369,7 @@
   <section id="tela-inicio" class="cartao">
     <div class="icone-topo">🌱💚🏃</div>
     <h1>Bem-estar, Qualidade de Vida e Atividade Física</h1>
-    <p class="subtitulo">Questionário  &nbsp;•&nbsp; 30 questões</p>
+    <p class="subtitulo">Questionário  &nbsp;•&nbsp; </p>
 
     <ul class="lista-info">
       <li>📖 Leia com atenção os <strong>textos</strong> antes de responder.</li>
@@ -405,7 +405,7 @@
   <section id="tela-quiz" class="cartao escondido">
     <div class="progresso">
       <div class="barra"><div id="barra-fill"></div></div>
-      <div id="progresso-texto">Questão 1 de 30</div>
+      <div id="progresso-texto">Questão 1 de 40</div>
       <span id="nome-exibicao"></span>
     </div>
 
@@ -422,7 +422,7 @@
     <h1>Seu Resultado</h1>
     <div id="circulo" class="circulo-resultado">
       <span class="num" id="acertos">0</span>
-      <span class="total">de 30</span>
+      <span class="total">de 40</span>
     </div>
     <p class="mensagem-resultado" id="mensagem"></p>
     <p class="porcentagem" id="porcentagem"></p>
@@ -455,7 +455,11 @@ const TEXTOS = {
            <p>A turma do 3º ano fez uma horta na escola. Eles plantaram alface, cenoura e tomate.
            Todos os dias, os alunos regam as plantas e tiram as folhas secas. A professora explicou
            que comer verduras faz muito bem para a saúde. No fim do mês, a turma colheu uma cenoura
-           enorme e ficou muito feliz!</p>`
+           enorme e ficou muito feliz!</p>`,
+  texto3: `<p class="titulo-texto">📖 Texto 3 — Brincando no parque</p>
+           <p>No sábado, Júlia foi ao parque com o pai. Ela levou a bicicleta e andou por 30 minutos.
+           Depois, brincou no escorregador e pulou corda com as amigas. No fim da tarde, bebeu água
+           e comeu uma banana. Júlia chegou em casa cansada, mas muito feliz!</p>`
 };
 
 const questoes = [
@@ -511,7 +515,7 @@ const questoes = [
     correta: 0
   },
 
-  /* ---------- CONHECIMENTOS ---------- */
+  /* ---------- CONHECIMENTOS (30 questões originais) ---------- */
   {
     pergunta: "O que é atividade física?",
     opcoes: [
@@ -689,6 +693,90 @@ const questoes = [
       "Qualquer movimento que fazemos sem querer",
       "Ficar sentado na sala de aula",
       "Dormir durante a tarde"
+    ],
+    correta: 0
+  },
+
+  /* ---------- INTERPRETAÇÃO DE TEXTO 3 (NOVAS) ---------- */
+  {
+    texto: TEXTOS.texto3,
+    pergunta: "Para onde Júlia foi no sábado?",
+    opcoes: ["Ao parque com o pai", "À escola com a mãe", "À casa da avó", "Ao mercado sozinha"],
+    correta: 0
+  },
+  {
+    texto: TEXTOS.texto3,
+    pergunta: "O que Júlia levou para o parque?",
+    opcoes: ["A bicicleta", "A bola de futebol", "O videogame", "O livro de histórias"],
+    correta: 0
+  },
+  {
+    texto: TEXTOS.texto3,
+    pergunta: "Por quanto tempo Júlia andou de bicicleta?",
+    opcoes: ["30 minutos", "5 minutos", "2 horas", "Não andou de bicicleta"],
+    correta: 0
+  },
+  {
+    texto: TEXTOS.texto3,
+    pergunta: "O que Júlia bebeu e comeu no fim da tarde?",
+    opcoes: ["Água e uma banana", "Refrigerante e bolo", "Suco e chocolate", "Leite e biscoito"],
+    correta: 0
+  },
+  {
+    texto: TEXTOS.texto3,
+    pergunta: "Como Júlia se sentiu ao chegar em casa?",
+    opcoes: ["Cansada, mas muito feliz", "Triste e irritada", "Com sono e com raiva", "Doente e fraca"],
+    correta: 0
+  },
+
+  /* ---------- NOVAS QUESTÕES DE CONHECIMENTO ---------- */
+  {
+    pergunta: "Quantos dias por semana as crianças devem ser fisicamente ativas?",
+    opcoes: [
+      "Todos os dias",
+      "Apenas 1 dia por semana",
+      "Nunca",
+      "Somente nos feriados"
+    ],
+    correta: 0
+  },
+  {
+    pergunta: "O que devemos usar nos pés ao praticar atividades físicas?",
+    opcoes: [
+      "Tênis confortável e adequado",
+      "Chinelos de dedo",
+      "Sapatos apertados",
+      "Descalço sempre"
+    ],
+    correta: 0
+  },
+  {
+    pergunta: "Qual dessas é uma boa forma de relaxar e acalmar a mente?",
+    opcoes: [
+      "Respirar fundo e fazer alongamentos",
+      "Gritar com as pessoas",
+      "Ficar horas no celular",
+      "Comer muitos doces"
+    ],
+    correta: 0
+  },
+  {
+    pergunta: "Qual dessas opções é um lanche saudável?",
+    opcoes: [
+      "Fruta e iogurte",
+      "Salgadinho e refrigerante",
+      "Bolacha recheada e balas",
+      "Batata frita e chocolate"
+    ],
+    correta: 0
+  },
+  {
+    pergunta: "Beber água todos os dias é importante porque...",
+    opcoes: [
+      "Ajuda o corpo a funcionar bem e evita a desidratação",
+      "Faz mal para o corpo",
+      "Deixa a pessoa com sono",
+      "Não serve para nada"
     ],
     correta: 0
   }
