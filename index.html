@@ -129,7 +129,7 @@
 
   <header>
     <h1>Bem-estar, Qualidade de Vida e Atividade Física</h1>
-    <p id="headerSubtitle">Educação Física – Ensino Médio · </p>
+    <p id="headerSubtitle">Educação Física – Ensino Médio</p>
   </header>
 
   <div class="anti-fraud-banner" id="antiFraudBanner" hidden>
@@ -169,7 +169,7 @@
   <div id="quiz" hidden>
     <div class="progress-wrap">
       <div class="progress-info">
-        <span id="counter">Questão 1 </span>
+        <span id="counter">Questão 1</span>
         <span id="scoreLive">Acertos: 0</span>
       </div>
       <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
@@ -208,7 +208,7 @@
       <div class="score-details">
         <div class="score-detail">
           <div class="sd-label">Acertos</div>
-          <div class="sd-value" id="scoreHits">0/40</div>
+          <div class="sd-value" id="scoreHits">0</div>
         </div>
         <div class="score-detail">
           <div class="sd-label">Aproveitamento</div>
@@ -255,12 +255,11 @@
    CONFIGURAÇÃO
    ========================================================= */
 const SENHA_PROFESSOR = "professor2024";
-const QTD_QUESTOES_POR_SESSAO = 40;   // ← alterado de 20 para 40
+const QTD_QUESTOES_POR_SESSAO = 40;
 const NOTA_MAXIMA = 10;
 const NOTA_APROVACAO = 6;
 const NOTA_RECUPERACAO = 4;
 
-/* URL do Apps Script (substitua pela sua) */
 const URL_PLANILHA = 'COLE_AQUI_A_URL_DO_WEB_APP/exec';
 
 /* =========================================================
@@ -573,12 +572,12 @@ function startQuiz() {
 }
 
 /* =========================================================
-   RENDERIZAR QUESTÃO
+   RENDERIZAR QUESTÃO — sem mostrar total
    ========================================================= */
 function renderQuestion() {
   answered = false;
   const item = questions[current];
-  elCounter.textContent = `Questão ${current + 1} de ${questions.length}`;
+  elCounter.textContent = `Questão ${current + 1}`;   // ← sem "de N"
   elScoreLive.textContent = `Acertos: ${score}`;
   elProgressBar.style.width = `${(current / questions.length) * 100}%`;
   elQuestion.innerHTML = item.q;
@@ -645,7 +644,7 @@ function formatarNota(nota) {
 }
 
 /* =========================================================
-   RESULTADO FINAL
+   RESULTADO FINAL — acertos sem total
    ========================================================= */
 function showResult() {
   quizFinished = true;
@@ -665,7 +664,7 @@ function showResult() {
   document.getElementById("studentCardTurma").textContent = studentInfo.turma;
 
   document.getElementById("scoreValue").innerHTML = `${notaFormatada}<small>/10</small>`;
-  document.getElementById("scoreHits").textContent = `${score}/${total}`;
+  document.getElementById("scoreHits").textContent = `${score}`;   // ← sem "de N"
   document.getElementById("scorePercent").textContent = `${percent}%`;
   document.getElementById("scoreTime").textContent = `${tempoMin}min`;
 
@@ -725,7 +724,6 @@ function showResult() {
     list.appendChild(div);
   });
 
-  /* Envio para a planilha */
   const pacote = {
     sessaoId: gerarIdSessao(),
     dataHora: new Date().toISOString(),
@@ -790,7 +788,7 @@ function backToStart() {
   elStartScreen.hidden = false;
   elAntiFraudBanner.hidden = true;
   elProgressBar.style.width = "0%";
-  elHeaderSubtitle.textContent = "Educação Física – Ensino Médio · 40 questões";
+  elHeaderSubtitle.textContent = "Educação Física – Ensino Médio";   // ← sem "40 questões"
   studentName.focus();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
